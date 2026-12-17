@@ -5,5 +5,10 @@
   "scripts": {
     "test": "node test/smoke_test.mjs",
     "mcp": "node mcp-server/sprintpulse_mcp.mjs"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/resolver": "^2.0.2"
   }
 }

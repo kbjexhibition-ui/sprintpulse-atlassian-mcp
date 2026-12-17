@@ -1,4 +1,12 @@
 modules:
+  jira:projectPage:
+    - key: sprintpulse-project-page
+      resource: panel-ui
+      resolver:
+        function: panelResolverFn
+      title: SprintPulse MCP
+      layout: basic
+
   rovo:agent:
     - key: sprintpulse-rovo-agent
       name: SprintPulse Blocker Detective
@@ -52,6 +60,12 @@ modules:
       handler: index.scanSprintBlockers
     - key: draftUnblockFn
       handler: index.draftUnblockPlan
+    - key: panelResolverFn
+      handler: resolver.handler
+
+resources:
+  - key: panel-ui
+    path: static/panel
 
 permissions:
   scopes:
