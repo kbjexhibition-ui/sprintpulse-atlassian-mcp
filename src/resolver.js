@@ -1,7 +1,7 @@
 // -*- coding: utf-8 -*-
 import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
-import { scanSprintBlockers, draftUnblockPlan, SAMPLE_SPRINT_ISSUES } from './index.js';
+import { resolveSprintScan, resolveUnblockPlan } from './resolver_core.js';
 
 const ResolverCtor = Resolver.default || Resolver;
 const resolver = new ResolverCtor();
@@ -18,8 +18,8 @@ async function fetchLiveJiraIssues(projectKey) {
     throw new Error(`Jira API ${resp.status}`);
   }
   const data = await resp.json();
-  const raw = data.issues || [];
-  if (raw.length === 0) return null;
+  const raw = Array.isArray(data.issues) ? data.issues : [];
+  if (raw.length === 0) return [];
 
   const now = Date.now();
   return raw.map((it) => {
@@ -30,7 +30,6 @@ async function fetchLiveJiraIssues(projectKey) {
     const assigneeName = f.assignee?.displayName || 'Unassigned';
     const updatedMs = f.updated ? Date.parse(f.updated) : now;
     let hoursSinceUpdate = Math.max(1, Math.round((now - updatedMs) / 3600000));
-    // Honor explicit stale/blocked signals in summary or status
     const lower = summary.toLowerCase();
     const isBlocked = /blocked|blocker|p0/.test(lower) || /blocked/i.test(statusName);
     const staleMatch = summary.match(/stale\s*(\d+)h/i);
@@ -50,37 +49,26 @@ async function fetchLiveJiraIssues(projectKey) {
 }
 
 resolver.define('liveScanSprint', async (req) => {
-  const t0 = Date.now();
   const projectKey = req?.context?.extension?.project?.key || 'KAN';
   const staleHoursThreshold = Number(req?.payload?.staleHoursThreshold || 48);
-  let source = 'Live Jira Cloud REST API';
-  let issues = null;
-  try {
-    issues = await fetchLiveJiraIssues(projectKey);
-  } catch (err) {
-    source = `Fallback (${err.message})`;
-  }
-  const result = await scanSprintBlockers({
+  const useDemo = Boolean(req?.payload?.useDemo);
+  return await resolveSprintScan({
     projectKey,
     staleHoursThreshold,
-    issues: issues || SAMPLE_SPRINT_ISSUES,
+    useDemo,
+    fetchIssues: fetchLiveJiraIssues,
   });
-  return { ...result, source, elapsedMs: Date.now() - t0 };
 });
 
 resolver.define('liveDraftPlan', async (req) => {
   const projectKey = req?.context?.extension?.project?.key || 'KAN';
   const staleHoursThreshold = Number(req?.payload?.staleHoursThreshold || 48);
-  let issues = null;
-  try {
-    issues = await fetchLiveJiraIssues(projectKey);
-  } catch {
-    issues = null;
-  }
-  return await draftUnblockPlan({
+  const useDemo = Boolean(req?.payload?.useDemo);
+  return await resolveUnblockPlan({
     projectKey,
     staleHoursThreshold,
-    issues: issues || SAMPLE_SPRINT_ISSUES,
+    useDemo,
+    fetchIssues: fetchLiveJiraIssues,
   });
 });
 

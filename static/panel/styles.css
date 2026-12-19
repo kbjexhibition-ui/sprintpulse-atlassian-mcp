@@ -119,6 +119,30 @@ body {
 .c-RED { color: var(--danger); }
 .c-AMBER { color: var(--warn); }
 .c-GREEN { color: var(--success); }
+.c-EMPTY { color: var(--text-muted); }
+.c-UNAVAILABLE { color: var(--danger); }
+
+.banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  margin-bottom: 14px;
+  border: 1px solid transparent;
+}
+.banner-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: #FFD5D2;
+}
+.banner-demo {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-color: #F5CD47;
+}
 
 .toolbar {
   display: flex;

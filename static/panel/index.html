@@ -21,9 +21,16 @@
         <div class="subtitle">Real-time Jira Cloud REST API triage · Deterministic stale &amp; dependency risk scoring</div>
       </div>
       <div class="actions">
+        <button class="btn" id="btnDemo">Try Demo Data</button>
         <button class="btn btn-ai" id="btnPlan">✦ Draft Standup Brief</button>
         <button class="btn btn-primary" id="btnScan">Scan Live Sprint</button>
       </div>
+    </div>
+
+    <div class="banner banner-error hidden" id="errorBanner"></div>
+    <div class="banner banner-demo hidden" id="demoBanner">
+      <span><strong>Demo Mode Active:</strong> Showing synthetic sample sprint issues (not live Jira project data).</span>
+      <button class="btn btn-sm" id="btnBackLive">Return to Live Jira</button>
     </div>
 
     <div class="kpi-strip">
